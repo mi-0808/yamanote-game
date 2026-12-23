@@ -3,7 +3,7 @@ import { THEMES } from './themes.js';
 import { createScene } from './scene.js';
 
 const $ = id => document.getElementById(id);
-const COLORS = ['#ff3b4e', '#1f7bff', '#ffb300', '#9a4dff', '#00b884', '#ff5fae'];
+const COLORS = ['#ff3b4e', '#2f9dff', '#ffb300', '#9a4dff', '#00b884', '#ff5fae'];
 const LABEL = { ok: 'セーフ', late: '時間切れ', dup: '重複', unclear: '審議', objection: '異議あり' };
 
 let ctx, stream, meter, rec, timer;
@@ -34,19 +34,19 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const player = n => players[(first + n + players.length) % players.length];
 const color = i => COLORS[i % COLORS.length];
 
-// ステッカー文字を弾ませて出す。keepがなければ自分で消える
+// ネオンの文字を弾ませて出す。keepがなければ自分で消える
 function pop(id, text, { tint, keep = false } = {}) {
   const el = $(id);
   el.textContent = text;
   if (tint) el.style.color = tint;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const frames = [
-    { transform: calm ? 'none' : 'scale(.2) rotate(-14deg)', opacity: 0 },
-    { transform: calm ? 'none' : 'scale(1.28) rotate(5deg)', opacity: 1, offset: 0.16 },
-    { transform: calm ? 'none' : 'scale(.92) rotate(-4deg)', opacity: 1, offset: 0.3 },
-    { transform: 'scale(1) rotate(-3deg)', opacity: 1, offset: 0.44 },
-    { transform: 'scale(1) rotate(-3deg)', opacity: 1, offset: 0.8 },
-    { transform: keep || calm ? 'scale(1) rotate(-3deg)' : 'scale(1.5) rotate(-3deg)', opacity: keep ? 1 : 0 },
+    { transform: calm ? 'none' : 'scale(.2)', opacity: 0 },
+    { transform: calm ? 'none' : 'scale(1.22)', opacity: 1, offset: 0.16 },
+    { transform: calm ? 'none' : 'scale(.95)', opacity: 1, offset: 0.3 },
+    { transform: 'scale(1)', opacity: 1, offset: 0.44 },
+    { transform: 'scale(1)', opacity: 1, offset: 0.8 },
+    { transform: keep || calm ? 'scale(1)' : 'scale(1.5)', opacity: keep ? 1 : 0 },
   ];
   el.getAnimations().forEach(a => a.cancel());
   el.animate(frames, { duration: 900, fill: 'forwards' });
@@ -199,7 +199,7 @@ function tick() {
   const count = Math.ceil((t0 - now) / beat);
   if (count > 0 && count < 5 && count !== counted) {
     counted = count;
-    pop('call', ['出発！', '1', '2', '3'][count - 1], { tint: ['#ff2f74', '#ff9500', '#00b884', '#1f6bff'][count - 1] });
+    pop('call', ['出発！', '1', '2', '3'][count - 1], { tint: ['#ff2f86', '#ffb347', '#9a5cff', '#38d6ff'][count - 1] });
   }
   $('mark').style.left = `${n < 0 ? 0 : ((now - t0) / cycle % 1) * 93}%`;
 
