@@ -34,23 +34,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const player = n => players[(first + n + players.length) % players.length];
 const color = i => COLORS[i % COLORS.length];
 
-// ネオンの文字を弾ませて出す。keepがなければ自分で消える
-function pop(id, text, { tint, keep = false } = {}) {
-  const el = $(id);
+// 画面中央に短い言葉を出す。自分で消える
+function pop(text) {
+  const el = $('call');
   el.textContent = text;
-  if (tint) el.style.color = tint;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const frames = [
-    { transform: calm ? 'none' : 'scale(.2)', opacity: 0 },
-    { transform: calm ? 'none' : 'scale(1.22)', opacity: 1, offset: 0.16 },
-    { transform: calm ? 'none' : 'scale(.95)', opacity: 1, offset: 0.3 },
-    { transform: 'scale(1)', opacity: 1, offset: 0.44 },
-    { transform: 'scale(1)', opacity: 1, offset: 0.8 },
-    { transform: keep || calm ? 'scale(1)' : 'scale(1.5)', opacity: keep ? 1 : 0 },
-  ];
   el.getAnimations().forEach(a => a.cancel());
-  el.animate(frames, { duration: 900, fill: 'forwards' });
+  el.animate([{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], { duration: 800, fill: 'forwards' });
 }
+const cheer = turn => world.ok(turn.answer, players[turn.player], turn.n, theme.dict === THEMES[0].dict ? Object.keys(theme.dict).indexOf(turn.answer) : undefined);
 
 // ---- 音 ----
 function clap(at) {
@@ -99,8 +90,7 @@ function listen() {
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const text = e.results[i][0].transcript;
       const caption = round.hear(`${session}/${i}`, text, ctx.currentTime);
-      const words = caption.slice(-14);
-      if (phase === 'playing' && words !== $('heard').textContent) pop('heard', words, { keep: true });
+      if (phase === 'playing') $('heard').textContent = caption.slice(-14);
     }
   };
   mine.onerror = e => {
@@ -199,17 +189,16 @@ function tick() {
   const count = Math.ceil((t0 - now) / beat);
   if (count > 0 && count < 5 && count !== counted) {
     counted = count;
-    pop('call', ['出発！', '1', '2', '3'][count - 1], { tint: ['#ff2f86', '#ffb347', '#9a5cff', '#38d6ff'][count - 1] });
+    pop(['出発', '1', '2', '3'][count - 1]);
   }
-  $('mark').style.left = `${n < 0 ? 0 : ((now - t0) / cycle % 1) * 93}%`;
+  $('mark').style.left = `${n < 0 ? 0 : ((now - t0) / cycle % 1) * 95}%`;
 
   for (let v; phase === 'playing' && (v = round.judge(now));) {
     record(v);
     if (v.result !== 'ok') halt(v);
     else {
       lastTurn = v.turn;
-      pop('call', 'セーフ！', { tint: players[v.turn.player].color });
-      world.ok(v.turn.answer, players[v.turn.player].color, v.turn.n);
+      cheer(v.turn);
       if (round.used.size === round.size) complete();
     }
   }
@@ -266,7 +255,7 @@ function complete() {
 }
 
 function panel(title, text, { neutral = false, safe = false, out = false }) {
-  pop('vTitle', title, { keep: true });
+  $('vTitle').textContent = title;
   $('call').textContent = '';
   $('vText').textContent = text;
   $('verdict').classList.toggle('neutral', neutral);
@@ -315,7 +304,7 @@ $('safe').onclick = () => {
   const { turn, result } = verdict;
   if (result === 'objection' && round.owner(turn.answer) === undefined) { // 判定前に止めた答えを認める
     round.accept(turn);
-    world.ok(turn.answer, players[turn.player].color, turn.n);
+    cheer(turn);
   }
   depart((turn.player + 1) % players.length);
 };

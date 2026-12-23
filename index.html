@@ -8,74 +8,62 @@
 <script type="importmap">{"imports":{
   "three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
   "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
 <style>
-  :root { --line: #8fe000; --hot: #ff2f86; --ink: #16211c; --night: #140d2ee6; --who: var(--line); --bounce: cubic-bezier(.3, 1.9, .5, 1); }
+  :root { --line: #9bd32a; --ink: #16211c; --paper: #fbfcf8; --who: var(--line); }
   *, *::before, *::after { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #140d2e; color: #fff;
-    font: 700 16px/1.6 "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", sans-serif; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1b2152; color: #fff;
+    font: 16px/1.6 "Hiragino Sans", "Yu Gothic", sans-serif; }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
   .hud { position: fixed; left: 16px; right: 16px; margin: auto; }
-
-  .sign { top: max(14px, env(safe-area-inset-top)); width: min(460px, calc(100% - 32px)); background: #fbfaf4; color: var(--ink); text-align: center;
-    border-radius: 5px; overflow: hidden; box-shadow: 0 0 34px #ff2f8666, 0 8px 24px #0009; padding-top: 6px; }
-  .sign small { display: block; font-size: 12px; color: #55605a; }
-  .sign h1 { margin: 0 12px 5px; font-size: clamp(28px, 6.4vw, 46px); font-weight: 900; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .band { position: relative; height: 26px; background: var(--line); font-size: 12px; line-height: 26px; font-weight: 900; }
+  .sign { top: max(14px, env(safe-area-inset-top)); width: min(440px, calc(100% - 32px)); background: var(--paper); color: var(--ink);
+    text-align: center; border-radius: 4px; overflow: hidden; box-shadow: 0 6px 24px #1d215466; }
+  .sign small { display: block; padding-top: 6px; font-size: 12px; font-weight: 600; }
+  .sign h1 { margin: 0 12px 6px; font-size: clamp(26px, 6vw, 42px); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .band { position: relative; height: 22px; background: var(--line); font-size: 12px; line-height: 22px; font-weight: 800; }
   .band span { position: absolute; }
-  #mark { position: absolute; top: 0; left: 0; width: 26px; height: 26px; background: var(--who); border: 3px solid #fbfaf4; }
-  .ends { display: flex; justify-content: space-between; gap: 12px; padding: 4px 12px 6px; font-size: 13px; }
+  #mark { position: absolute; top: 0; left: 0; width: 22px; height: 22px; background: var(--who); border: 3px solid var(--paper); }
+  .ends { display: flex; justify-content: space-between; gap: 12px; padding: 3px 12px 5px; font-size: 13px; font-weight: 600; }
   .ends:has(:empty + :empty) { display: none; }
-
-  .pop { font-weight: 900; line-height: 1.15; text-align: center; margin: 0; pointer-events: none; overflow-wrap: anywhere; color: var(--hot);
-    -webkit-text-fill-color: #fff; -webkit-text-stroke: .025em currentColor; text-shadow: 0 0 .06em currentColor, 0 0 .2em currentColor, 0 0 .5em currentColor, 0 .04em .12em #000a; }
-  #heard { bottom: 60px; font-size: clamp(44px, 11vw, 112px); color: var(--hot); }
-  #call { top: 34%; font-size: clamp(76px, 20vw, 220px); color: var(--hot); }
-
-  #setup { bottom: max(18px, env(safe-area-inset-bottom)); width: min(560px, calc(100% - 32px)); background: var(--night); padding: 16px 18px; border-radius: 12px; border: 1px solid #ff2f8680; box-shadow: 0 0 34px #ff2f8640, 0 12px 34px #0009; display: grid; gap: 8px; }
+  #heard, #call { font-weight: 800; line-height: 1.2; margin: 0; }
+  #call { top: 36%; text-align: center; font-size: clamp(48px, 13vw, 128px); color: #fff; text-shadow: 0 3px 0 #1d2154, 0 0 22px #1d2154; pointer-events: none; }
+  #heard { bottom: 24px; text-align: center; font-size: clamp(30px, 8vw, 72px); font-weight: 800; line-height: 1.2; margin: 0;
+    text-shadow: 0 3px 0 #1d2154, 0 0 22px #1d2154; overflow-wrap: anywhere; pointer-events: none; }
+  #setup { bottom: max(18px, env(safe-area-inset-bottom)); width: min(620px, calc(100% - 32px)); background: #1d2154e6; padding: 16px; border-radius: 8px; display: grid; gap: 10px; }
   #setup .line { display: flex; gap: 10px; }
-  label { display: grid; gap: 4px; }
-  input:not([type=range]), select { font: inherit; font-size: 18px; color: #fff; background: #2c2150; padding: 10px 14px; min-width: 0; flex: 1; border: 1px solid #ffffff2e; border-radius: 7px; }
-  input[type=range] { width: 100%; accent-color: var(--hot); }
-  button { font: inherit; font-weight: 900; padding: 11px 24px; border: 0; border-radius: 7px; color: #fff; cursor: pointer; background: linear-gradient(#ff5a9f, #d9146a); box-shadow: 0 0 18px #ff2f8680; transition: transform .25s var(--bounce), box-shadow .2s; }
-  button:hover { transform: scale(1.04); box-shadow: 0 0 30px #ff2f86cc; }
-  button:active { transform: scale(.96); }
-  button.sub { background: var(--night); border: 1px solid #ffffff59; box-shadow: none; }
-  button.go { font-size: 21px; padding: 13px; }
-  :focus-visible { outline: 3px solid #ffb347; outline-offset: 3px; }
-  .note { font-size: 12px; line-height: 1.5; margin: 0; color: #cfc4ee; }
-  .tools { position: fixed; right: 16px; top: max(16px, env(safe-area-inset-top)); display: flex; gap: 10px; }
-  .tools button { padding: 7px 15px; font-size: 13px; }
-
-  #verdict { inset: auto 0 0; padding: 20px 16px max(24px, env(safe-area-inset-bottom)); text-align: center; color: #fff; overflow: hidden; border-top: 3px solid #ff4f7a; background: linear-gradient(#8e0a2cee, #3c0416f5); }
-  #verdict.neutral { border-color: #9a5cff; background: linear-gradient(#3b1f7aee, #160b38f5); }
-  #verdict::before { content: ""; position: absolute; left: 50%; top: 50%; width: 200vmax; height: 200vmax; margin: -100vmax; background: repeating-conic-gradient(#ffffff0f 0 9deg, #fff0 9deg 18deg); animation: rays 24s linear infinite; }
-  #verdict > * { position: relative; }
-  #verdict h2 { margin: 0; font-size: clamp(46px, 12vw, 124px); color: #ff2038; }
-  #verdict.neutral h2 { color: #9a5cff; }
-  #verdict p { margin: 8px 0 16px; font-size: 18px; }
-  .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-  @keyframes rays { to { transform: rotate(1turn); } }
-  @media (prefers-reduced-motion: reduce) { #verdict::before { animation: none; } button { transition: none; } }
+  label { display: grid; gap: 4px; font-weight: 600; }
+  input:not([type=range]), select { color: var(--ink); background: #fff; font: inherit; font-size: 18px; padding: 10px 12px; min-width: 0; flex: 1; border: 0; border-radius: 4px; }
+  input[type=range] { width: 100%; accent-color: var(--line); }
+  button { font: inherit; font-weight: 800; padding: 10px 20px; border: 0; border-radius: 4px; background: var(--line); color: var(--ink); cursor: pointer; }
+  button.go { font-size: 18px; }
+  button.sub { background: #1d2154d9; color: #fff; }
+  :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .note { font-size: 12px; margin: 0; color: #dfe2ff; }
+  .tools { position: fixed; right: 16px; top: max(14px, env(safe-area-inset-top)); display: flex; gap: 8px; }
+  .tools button { padding: 6px 12px; font-size: 13px; }
+  #verdict { inset: auto 0 0; padding: 16px 16px max(22px, env(safe-area-inset-bottom)); text-align: center; background: #c8221be6; animation: in .45s cubic-bezier(.2, 1.4, .4, 1); }
+  #verdict.neutral { background: #1d2154e6; }
+  #verdict h2 { margin: 0; font-size: clamp(38px, 11vw, 104px); line-height: 1.15; overflow-wrap: anywhere; }
+  #verdict p { margin: 4px 0 14px; }
+  .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  @keyframes in { from { transform: translateY(100%); } }
+  @media (prefers-reduced-motion: reduce) { #verdict { animation: none; } }
+  @media (max-width: 760px) { #heard { bottom: 84px; } .tools { top: auto; bottom: 16px; } body.idle .tools { bottom: auto; top: 134px; } }
   @media (min-width: 861px) { /* 横長では欄を横に並べ、列車を隠さない */
-    #setup { width: 780px; grid-template-columns: 1fr 1.3fr; column-gap: 14px; }
+    #setup { width: 780px; grid-template-columns: 1fr 1.3fr; }
     #setup > :nth-child(-n+2) { grid-column: 1; }
     #setup > :nth-child(3) { grid-area: 1 / 2; }
     #setup > :nth-child(4) { grid-area: 2 / 2; }
     #setup > .note { grid-area: 3 / 1 / 4 / 3; }
     #setup > .go { grid-area: 4 / 1 / 5 / 3; }
-    #error { bottom: 290px; }
   }
-  @media (max-width: 860px) { .tools { top: auto; bottom: 16px; } body.idle .tools { bottom: auto; top: 152px; } #heard { bottom: 90px; } }
-  #error { bottom: 380px; background: #ffe3ea; color: #9c0c30; padding: 12px 18px; border-radius: 7px; width: min(560px, calc(100% - 32px)); box-shadow: 0 10px 28px #0009; z-index: 2; }
-  dialog { border: 1px solid #ff2f8680; border-radius: 12px; background: #1a1138; color: #fff; width: min(620px, calc(100% - 32px)); padding: 22px; }
-  dialog::backdrop { background: #0009; }
+  #error { bottom: 330px; background: #ffe1dc; color: #7c1510; padding: 10px 14px; border-radius: 4px; width: min(620px, calc(100% - 32px)); }
+  dialog { border: 0; border-radius: 8px; background: #1d2154; color: #fff; width: min(620px, calc(100% - 32px)); padding: 20px; }
+  dialog::backdrop { background: #0006; }
   dialog form { display: grid; gap: 16px; }
-  .meter { position: relative; height: 18px; background: #0b0718; border-radius: 4px; overflow: hidden; }
+  .meter { position: relative; height: 16px; background: #0b0f1c; border-radius: 4px; overflow: hidden; }
   #level { height: 100%; transform: scaleX(0); transform-origin: left; background: var(--line); }
-  #limit { position: absolute; top: 0; bottom: 0; width: 4px; background: var(--hot); }
+  #limit { position: absolute; top: 0; bottom: 0; width: 3px; background: #fff; }
   .log { max-height: 34vh; overflow: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
   th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid #ffffff2e; }
@@ -87,7 +75,7 @@
 <section class="hud sign">
   <small id="sub">山手線ゲーム お題</small>
   <h1 id="title">山手線の駅名</h1>
-  <div class="band" aria-hidden="true"><span style="left:12%">パン</span><span style="left:37%">パン</span><span style="left:62%">答える</span><div id="mark"></div></div>
+  <div class="band" aria-hidden="true"><span style="left:8%">パン</span><span style="left:33%">パン</span><span style="left:58%">答える</span><div id="mark"></div></div>
   <div class="ends"><span id="prev"></span><span id="next"></span></div>
 </section>
 
@@ -97,8 +85,8 @@
   <button id="gear" class="sub" type="button">設定</button>
 </div>
 
-<p id="heard" class="hud pop"></p>
-<p id="call" class="hud pop" aria-hidden="true"></p>
+<p id="heard" class="hud"></p>
+<p id="call" class="hud" aria-hidden="true"></p>
 <p id="error" class="hud" role="alert" hidden></p>
 
 <form id="setup" class="hud">
@@ -106,12 +94,12 @@
   <div class="line"><select id="theme"></select><input id="custom" maxlength="20" placeholder="例: 丸いもの" aria-label="自由なお題" autocomplete="off" hidden></div>
   <label for="names">遊ぶ人(答える順に「、」で区切る)</label>
   <div class="line"><input id="names" value="プレイヤー1、プレイヤー2" required autocomplete="off"></div>
-  <p class="note">音声は録音・保存しません。文字起こしのため、ブラウザが音声を提供元(Chromeの場合はGoogle)へ送ることがあります。全員の了解を得てから始めてください。大人向けの夜の街の演出があります(18歳以上)。</p>
-  <button class="go">出発！</button>
+  <p class="note">音声は録音・保存しません。文字起こしのため、ブラウザが音声を提供元(Chromeの場合はGoogle)へ送ることがあります。全員の了解を得てから始めてください。</p>
+  <button class="go">出発</button>
 </form>
 
 <section id="verdict" class="hud" role="alert" hidden>
-  <h2 id="vTitle" class="pop"></h2><p id="vText"></p>
+  <h2 id="vTitle"></h2><p id="vText"></p>
   <div class="row">
     <button id="safe" type="button">今のはセーフ、続ける</button>
     <button id="out" class="sub" type="button">アウトで確定</button>
