@@ -5,10 +5,10 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
-const D = 14;              // 1拍で進む距離(m)
+const D = 21;              // 1拍で進む距離(m)
 const TURN = D * 4;        // 1人の番 = 1駅
-const SLOTS = 30;          // 1周の駅数
-const LEN = TURN * SLOTS;
+const LEN = TURN * 20;     // 1周の長さ
+const SLOTS = 40;          // 1周に建てられる駅数(1人の番に2か所)
 const CARS = 4, CAR = 13, PITCH = CAR + 0.7;
 const DECK = 10;
 const SURGE = 0.55;        // 拍の瞬間に加速する強さ(0で等速)
@@ -624,11 +624,11 @@ export function createScene(canvas, clock) {
     },
     // n番目の番の正解。次に通る場所に駅を建てる
     ok(name, color, n) {
-      let slot = S0 / TURN + n + 1;
+      let slot = (S0 / TURN + n + 1) * 2;
       const old = signs.get(mod(slot, SLOTS));
       if (old && signs.size >= SLOTS) scene.remove(old.group, old.label); // 満杯なら古い駅を建て替える
       else while (signs.has(mod(slot, SLOTS))) slot++;
-      const s = slot * TURN + 1.5 * D;
+      const s = slot * TURN / 2 + 1.5 * D;
       const tex = paint(768, 400, (g, w, h) => {
         g.fillStyle = '#fbfcf8'; g.fillRect(0, 0, w, h);
         text(g, name, w / 2, 135, w - 70, 170, '#16211c');
