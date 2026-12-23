@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>山手線ゲーム</title>
+<title>夜の山手線ゲーム</title>
 <link rel="icon" href="data:,">
 <script type="importmap">{"imports":{
   "three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
@@ -34,8 +34,10 @@
   label { display: grid; gap: 4px; font-weight: 600; }
   input:not([type=range]), select { color: var(--ink); background: #fff; font: inherit; font-size: 18px; padding: 10px 12px; min-width: 0; flex: 1; border: 0; border-radius: 4px; }
   input[type=range] { width: 100%; accent-color: var(--line); }
-  button { font: inherit; font-weight: 800; padding: 10px 20px; border: 0; border-radius: 4px; background: var(--line); color: var(--ink); cursor: pointer; }
-  button.sub { background: #1d2154d9; color: #fff; }
+  button { font: inherit; font-weight: 900; padding: 10px 22px; border: 0; border-radius: 7px; color: #fff; cursor: pointer; background: linear-gradient(#ff5a9f, #d9146a); box-shadow: 0 0 18px #ff2f8680; transition: transform .25s cubic-bezier(.3, 1.9, .5, 1), box-shadow .2s; }
+  button:hover { transform: scale(1.04); box-shadow: 0 0 30px #ff2f86cc; }
+  button:active { transform: scale(.96); }
+  button.sub { background: #140d2ee6; border: 1px solid #ffffff59; box-shadow: none; }
   :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   .note { font-size: 12px; margin: 0; color: #dfe2ff; }
   .tools { position: fixed; right: 16px; top: max(14px, env(safe-area-inset-top)); display: flex; gap: 8px; }
@@ -46,7 +48,7 @@
   #verdict p { margin: 4px 0 14px; }
   .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
   @keyframes in { from { transform: translateY(100%); } }
-  @media (prefers-reduced-motion: reduce) { #verdict { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { #verdict { animation: none; } button { transition: none; } }
   @media (max-width: 760px) { #heard { bottom: 84px; } .tools { top: auto; bottom: 16px; } body.idle .tools { bottom: auto; top: 134px; } }
   #error { bottom: 330px; background: #ffe1dc; color: #7c1510; padding: 10px 14px; border-radius: 4px; width: min(620px, calc(100% - 32px)); }
   dialog { border: 0; border-radius: 8px; background: #1d2154; color: #fff; width: min(620px, calc(100% - 32px)); padding: 20px; }
@@ -64,7 +66,7 @@
 <canvas id="view" aria-label="夜の街を走る列車"></canvas>
 
 <section class="hud sign">
-  <small id="sub">山手線ゲーム お題</small>
+  <small id="sub">夜の山手線ゲーム お題</small>
   <h1 id="title">山手線の駅名</h1>
   <div class="band" aria-hidden="true"><span style="left:8%">パン</span><span style="left:33%">パン</span><span style="left:58%">答える</span><div id="mark"></div></div>
   <div class="ends"><span id="prev"></span><span id="next"></span></div>

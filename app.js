@@ -282,7 +282,7 @@ function finish() {
   if (meter) meter.port.onmessage = null;
   $('quit').hidden = $('object').hidden = $('verdict').hidden = true;
   $('setup').hidden = false;
-  $('sub').textContent = '山手線ゲーム お題';
+  $('sub').textContent = '夜の山手線ゲーム お題';
   $('title').textContent = chosen().name || 'お題を決めてね';
   $('prev').textContent = $('next').textContent = '';
   $('level').style.transform = 'scaleX(0)';

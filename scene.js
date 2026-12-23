@@ -941,7 +941,7 @@ export function createScene(canvas, clock) {
     if (turnKey !== paintColor) { turnKey = paintColor; turnAt = now; }
     train.body.color.lerp(tint.set(paintColor), 1 - Math.exp(-dt * 9));
     for (const c of [train.body.emissive, train.dots.color]) c.copy(train.body.color);
-    train.label(mode === 'idle' ? '山手線' : out && since > 0.9 ? 'アウト' : team.name, mode === 'idle' ? '#ff9a2f' : out ? '#ff2038' : team.color);
+    train.label(mode === 'idle' ? '夜の山手線' : out && since > 0.9 ? 'アウト' : team.name, mode === 'idle' ? '#ff9a2f' : out ? '#ff2038' : team.color);
 
     train.cars.forEach((car, i) => {
       car.position.copy(at(dist - CAR / 2 - i * PITCH));
