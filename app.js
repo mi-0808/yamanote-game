@@ -76,7 +76,7 @@ function onLevel({ data: { t, level: l } }) {
   round.voice(t);
   world.voice(l * 6);
 }
-const threshold = () => Math.max(0.01, floor * 3) * $('sens').value;
+const threshold = () => Math.max(0.004, floor * 2.5) * $('sens').value;
 
 function listen() {
   const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
@@ -85,13 +85,12 @@ function listen() {
   mine.lang = 'ja-JP';
   mine.continuous = true;
   mine.interimResults = true;
+  mine.maxAlternatives = 5;
   mine.onresult = e => {
     if (rec !== mine) return;
-    for (let i = e.resultIndex; i < e.results.length; i++) {
-      const text = e.results[i][0].transcript;
-      const caption = round.hear(`${session}/${i}`, text, ctx.currentTime);
-      if (phase === 'playing') $('heard').textContent = caption.slice(-14);
-    }
+    const text = round.join([...e.results].map(r => [...r].map(a => a.transcript)));
+    const caption = round.hear(session, text, ctx.currentTime);
+    if (phase === 'playing') $('heard').textContent = caption.slice(-14);
   };
   mine.onerror = e => {
     if (rec !== mine || e.error === 'no-speech' || e.error === 'aborted') return;
@@ -131,7 +130,8 @@ async function start(e) {
   }
   meter = new AudioWorkletNode(ctx, 'level', { numberOfOutputs: 0, channelCount: 1, channelCountMode: 'explicit' });
   meter.port.onmessage = onLevel;
-  ctx.createMediaStreamSource(stream).connect(meter);
+  // 空調などの低い音を除いて測る。その分、小さい声や高い声まで拾える
+  ctx.createMediaStreamSource(stream).connect(new BiquadFilterNode(ctx, { type: 'highpass', frequency: 150 })).connect(meter);
   round = new Round(theme.dict);
   lastTurn = null;
   world.clear();

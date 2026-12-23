@@ -26,7 +26,7 @@ assert.equal(r.judge(4.1).result, 'ok');
 r.voice(5.5); r.hear('b', '新宿', 5.9);
 const dup = r.judge(6.1);
 assert.deepEqual([dup.result, dup.turn.player], ['dup', 0]);
-assert.deepEqual([r.judge(8.1).result, r.turns.length], ['late', 0]);
+assert.deepEqual([r.judge(9).result, r.turns.length], ['late', 0]);
 
 r.open(0, 10, 11); r.voice(10.5); r.hear('c', '横浜', 10.9);
 assert.equal(r.judge(13.9), null);
@@ -58,4 +58,26 @@ assert.equal(f.turns[0].answer, null);
 f.hear('b', 'リンゴみんなの声バナナ', 7.6);
 assert.equal(f.turns[0].answer, 'バナナ');
 assert.equal(f.owner(null), undefined);                     // 無回答でも落ちない
+
+const q = new Round(STATIONS, 3);                           // 音量で拾えない小さい声
+q.open(0, 1, 2); q.open(1, 3.2, 5);
+assert.equal(q.judge(2.1), null);
+q.hear('a', '渋谷', 2.6);
+assert.deepEqual([q.judge(2.7).result, q.owner('渋谷')], ['ok', 0]);
+assert.equal(q.judge(5.9), null);
+assert.equal(q.judge(6).result, 'late');                    // 本当に無言なら時間切れ
+assert.equal(q.join([['渋谷'], ['真実', ' 新宿'], ['真珠', '真実']]), '渋谷新宿真珠');
+const j = new Round(STATIONS, 3);                          // 途中で区切りが変わっても二重に数えない
+j.open(0, 1, 2); j.voice(1.5); j.hear(1, j.join([['渋谷']]), 1.8);
+j.open(1, 3, 4); j.voice(3.5); j.hear(1, j.join([['渋谷 新宿']]), 3.8);
+j.open(0, 5, 6); j.voice(5.5); j.hear(1, j.join([['渋谷'], [' 新宿']]), 5.6);
+assert.equal(j.turns[2].answer, null);
+j.hear(1, j.join([['渋谷新宿池袋']]), 5.8);
+assert.deepEqual(j.turns.map(t => t.answer), ['渋谷', '新宿', '池袋']);
+const qf = new Round(null, 3);
+qf.open(0, 1, 2); qf.voice(1.2); qf.hear('a', 'りん', 1.8); qf.open(1, 3.2, 5);
+qf.hear('a', 'りんご', 3.3);                                 // 前の人の続きは次の人に渡さない
+assert.deepEqual(qf.turns.map(t => t.answer), ['りんご', null]);
+qf.hear('a', 'りんごいちご', 4.2);
+assert.equal(qf.turns[1].answer, 'いちご');
 console.log('ok');
