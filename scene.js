@@ -117,7 +117,7 @@ function studio(renderer) {
     side: THREE.BackSide,
     map: paint(4, 256, (g, w, h) => {
       const k = g.createLinearGradient(0, 0, 0, h);
-      [[0, '#0c1230'], [0.36, '#26305c'], [0.48, '#a5788a'], [0.52, '#33304c'], [1, '#0a0b14']].forEach(c => k.addColorStop(...c));
+      [[0, '#0f0c2c'], [0.36, '#34225c'], [0.48, '#c0608e'], [0.52, '#3e2648'], [1, '#0c0814']].forEach(c => k.addColorStop(...c));
       g.fillStyle = k; g.fillRect(0, 0, w, h);
     }),
   })));
@@ -156,14 +156,14 @@ function buildTile() {
     m.receiveShadow = true;
     tile.add(m);
   };
-  const wet = shiny('#23294a', { roughness: 0.5, metalness: 0.2 });
+  const wet = shiny('#1c1d44', { roughness: 0.36, metalness: 0.3 });
   strip(-900, 900, 0, wet);
   // 川面に街の灯りが縦に伸びて映る
   const water = paint(256, 1024, (g, w, h) => {
     g.fillStyle = '#0a0c26'; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 90; i++) {
       const y = rand(0, h), x = rand(0, w * 0.4), l = rand(60, 200), k = g.createLinearGradient(x, 0, x + l, 0);
-      const c = pick([AMBER, WARM, '#ffe2b0', '#ffe2b0', CYAN, PINK]);
+      const c = pick([PINK, '#ff9cc0', VIOLET, WARM, AMBER, PINK]);
       k.addColorStop(0, `${c}00`); k.addColorStop(0.3, `${c}b0`); k.addColorStop(1, `${c}00`);
       g.fillStyle = k; g.fillRect(x, y, l, rand(3, 11));
     }
@@ -192,23 +192,23 @@ function buildTile() {
     m.rotation.x = -Math.PI / 2; m.position.set(x, 0.07, -r * STEP); m.receiveShadow = true;
     tile.add(m);
   }
-  tile.add(instances(new THREE.BoxGeometry(34, 0.6, 34), shiny('#2b2947'), pads.length, (o, i) => o.position.set(pads[i][0], 0.1, pads[i][1])));
+  tile.add(instances(new THREE.BoxGeometry(34, 0.6, 34), shiny('#262a52'), pads.length, (o, i) => o.position.set(pads[i][0], 0.1, pads[i][1])));
 
   // 窓明かり。壁の絵と光る絵を分け、壁だけを建物ごとの色に染める
-  const lights = Array.from({ length: 32 }, () => (Math.random() < 0.42 ? pick(['#ffd28a', '#ffbe6b', '#ffe9c4', '#ffe9c4', '#cfe0ff']) : null));
+  const lights = Array.from({ length: 32 }, () => (Math.random() < 0.42 ? pick(['#ffc67a', '#ffb060', '#ffd9a0', '#ffc67a', '#ff9a6a', '#ff7fae']) : null));
   const facade = lit => paint(256, 512, (g, w, h) => {
     g.fillStyle = lit ? '#000' : '#fff'; g.fillRect(0, 0, w, h);
     lights.forEach((c, i) => {
       const x = (i % 4) * 64 + 13, y = (i >> 2) * 64 + 12;
       g.fillStyle = lit ? c ?? '#000' : '#20223f'; g.fillRect(x, y, 38, 40);
       if (lit && c) { g.fillStyle = '#0005'; g.fillRect(x + 18, y, 2, 40); g.fillRect(x, y + (i % 3) * 9, 38, 3); }
-      if (!lit) { g.fillStyle = '#c9cbe0'; g.fillRect(x - 3, y + 42, 44, 4); }
+      if (!lit) { g.fillStyle = '#dfe2ff'; g.fillRect(x - 3, y + 42, 44, 4); }
     });
   });
   const map = facade(false), lit = facade(true);
   for (const t of [map, lit]) t.wrapS = t.wrapT = THREE.RepeatWrapping;
   const wall = shiny('#fff', { map, emissive: '#fff', emissiveMap: lit, emissiveIntensity: 1.05, roughness: 0.55 });
-  const TINT = ['#7d86b2', '#9b86ad', '#6f7fa8', '#b58d9d', '#5f6b96', '#a7a2bd'].map(c => new THREE.Color(c));
+  const TINT = ['#3f5596', '#5a55a6', '#34467e', '#a0567e', '#6c4f98', '#4a72a0'].map(c => new THREE.Color(c));
   const tower = (w, h, d, floors = Math.max(1, Math.round(h / 3.2))) => {
     const g = new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0), uv = g.attributes.uv;
     for (let i = 0; i < uv.count; i++) i >= 8 && i < 16 ? uv.setXY(i, 0.01, 0.01) : uv.setXY(i, uv.getX(i), uv.getY(i) * floors / 8);
@@ -229,9 +229,9 @@ function buildTile() {
   tile.add(instances(new THREE.SphereGeometry(0.55, 8, 6), tube('#ff2a3c'), high.length, (o, i) => o.position.set(high[i][0], high[i][1] + 2.8, high[i][2]))); // 航空障害灯
 
   // 線路ぎわの街並み。看板は飲食店や喫茶店が中心で、ホテルは数軒だけ
-  const COLORS = [AMBER, '#ff8a5c', CYAN, PINK, WARM];
+  const COLORS = [PINK, '#ff7a5c', VIOLET, '#ff5a9f', AMBER];
   const tubes = COLORS.map(() => []), houses = [];
-  const TALL = ['居酒屋', '喫茶', 'ラーメン', 'カラオケ', '薬', 'バー', '本', 'HOTEL'], WIDE = ['中華そば', '大衆酒場', 'BAR 終電', '純喫茶', 'HOTEL 夜汽車'];
+  const TALL = ['バー', 'スナック', '喫茶', 'カラオケ', 'ラウンジ', '居酒屋', '深夜営業', 'HOTEL'], WIDE = ['BAR 終電', 'スナック 薔薇', '大衆酒場', '純喫茶', 'HOTEL 夜汽車'];
   const tallSpots = TALL.map(() => []), wideSpots = WIDE.map(() => []);
   const n = TILE / 14;
   for (let i = 0; i < n; i++) for (const row of [0, 1]) {
@@ -270,7 +270,7 @@ function buildTile() {
 
   // 路面ににじむ灯りと街灯
   const pool = paint(128, 128, (g) => { const k = g.createRadialGradient(64, 64, 0, 64, 64, 64); k.addColorStop(0, '#ffffffb0'); k.addColorStop(0.5, '#ffffff38'); k.addColorStop(1, '#fff0'); g.fillStyle = k; g.fillRect(0, 0, 128, 128); });
-  const spill = instances(new THREE.PlaneGeometry(17, 17).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: pool, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.38 }), lamps.length, (o, i, m) => {
+  const spill = instances(new THREE.PlaneGeometry(17, 17).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: pool, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.6 }), lamps.length, (o, i, m) => {
     o.position.set(lamps[i][0], 0.45, lamps[i][1]);
     m.setColorAt(i, new THREE.Color(COLORS[lamps[i][2]]));
   });
@@ -297,25 +297,47 @@ function buildTile() {
   return { tile, wall, tower, TINT };
 }
 
+// ---- 列車の顔 ---- smile(にこにこ) open(目を開けた笑顔) happy(大喜び) sing(声を出している) doubt(審議) out(×)
+function drawFace(g, w, h, mood) {
+  g.fillStyle = '#0a0610'; g.fillRect(0, 0, w, h);
+  g.lineCap = g.lineJoin = 'round';
+  const out = mood === 'out', x = w / 2, y = 318;
+  const line = (color, path) => { g.strokeStyle = color; g.lineWidth = 34; g.beginPath(); path(); g.stroke(); };
+  for (const k of [-1, 1]) {
+    const e = x + k * 230, t = 185;
+    g.fillStyle = out ? '#5a4a8a' : '#ff6fa5';
+    g.beginPath(); g.ellipse(x + k * 370, 300, 62, 40, 0, 0, 7); g.fill();
+    if (out) line('#ff3355', () => { g.moveTo(e - 62, t - 62); g.lineTo(e + 62, t + 62); g.moveTo(e + 62, t - 62); g.lineTo(e - 62, t + 62); });
+    else if (mood === 'smile' || mood === 'happy') line('#fff', () => { g.moveTo(e - 72, t + 34); g.quadraticCurveTo(e, t - 84, e + 72, t + 34); });
+    else { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(e, t, 48, 62, 0, 0, 7); g.fill(); }
+  }
+  if (out) line('#ff3355', () => { g.moveTo(x - 80, y + 44); g.quadraticCurveTo(x, y - 44, x + 80, y + 44); });
+  else if (mood === 'doubt') line('#fff', () => { g.moveTo(x - 50, y + 16); g.lineTo(x + 50, y + 16); });
+  else if (mood === 'smile' || mood === 'open') line('#fff', () => { g.moveTo(x - 90, y - 16); g.quadraticCurveTo(x, y + 88, x + 90, y - 16); });
+  else { g.fillStyle = '#fff'; g.beginPath(); g.moveTo(x - 100, y - 24); g.lineTo(x + 100, y - 24); g.bezierCurveTo(x + 90, y + 122, x - 90, y + 122, x - 100, y - 24); g.fill(); }
+}
+
 // ---- 列車 ----
 // 側面は窓と扉をくり抜いた板で作り、ガラスの奥に座席と吊り革のある車内を置く。
 // 帯、扉の粒、前面の色が、答える人の色に変わる
 function buildTrain(scene) {
-  const steel = vinyl('#e3e7ee', { metalness: 0.45, roughness: 0.3, clearcoat: 0.4, emissive: '#aab4d0', emissiveIntensity: 0.1 });
+  const steel = vinyl('#7a1f52', { metalness: 0.35, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.04, emissive: '#7a1048', emissiveIntensity: 0.22 });
   const satin = shiny('#b4bac8', { metalness: 0.7, roughness: 0.38 }), chrome = shiny('#d5dae6', { metalness: 1, roughness: 0.16 });
   const dark = shiny('#33384a', { metalness: 0.4, roughness: 0.55 }), rubber = shiny('#15171f', { roughness: 0.75 });
   const gloss = vinyl('#07090f', { roughness: 0.06, clearcoat: 1 });
   const body = vinyl(LIME, { emissive: LIME, emissiveIntensity: 0.45 });
   const glass = new THREE.MeshPhysicalMaterial({ color: '#a8c4d8', transparent: true, opacity: 0.2, roughness: 0.03, metalness: 0.1, depthWrite: false });
-  const inner = shiny('#efe6d6', { emissive: '#ffe0ae', emissiveIntensity: 0.5, roughness: 0.8 });
+  const inner = shiny('#efdcd6', { emissive: '#ffc4a8', emissiveIntensity: 0.5, roughness: 0.8 });
   const floor = shiny('#6d5f58', { emissive: '#6a4a34', emissiveIntensity: 0.35, roughness: 0.8 });
-  const seat = shiny('#2f8a63', { emissive: '#1f6a4a', emissiveIntensity: 0.4, roughness: 0.9 });
+  const seat = shiny('#a02c58', { emissive: '#7a1c44', emissiveIntensity: 0.4, roughness: 0.9 });
   const tubeLight = glow('#fff2d8', 1.15), lampWhite = glow('#fff6e2', 2.6), lampRed = glow('#ff2038', 1.3);
   const dots = new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide, map: paint(224, 288, g => { // 上ほど細かくなる粒
     g.fillStyle = '#fff';
     for (let y = 0; y < 9; y++) for (let x = 0; x < 7; x++) { const k = 5 + 22 * y / 8; g.beginPath(); g.roundRect(x * 32 + (32 - k) / 2, y * 32 + (32 - k) / 2, k, k, 3); g.fill(); }
   }) });
-  const led = paint(768, 160, () => {});
+  const led = paint(768, 188, (g, w, h) => { g.fillStyle = '#05060d'; g.fillRect(0, 0, w, h); neon(g, '夜の山手線', w / 2, h / 2 + 5, w + 10, 150, PINK); });
+  const look = paint(1024, 460, () => {}), lookMat = new THREE.MeshBasicMaterial({ map: look, color: new THREE.Color(1.05, 1.05, 1.05) });
+  const drape = shiny('#c21c58', { emissive: '#8a0f3c', emissiveIntensity: 0.5, roughness: 0.7 });
   const ledMat = new THREE.MeshBasicMaterial({ map: led, color: new THREE.Color(1.15, 1.15, 1.15) });
 
   const T = 0.07, TOP = 2.62, DOORS = [-4, 0, 4], WINDOWS = [[-2, 1.95], [2, 1.95], [-5.3, 0.62], [5.3, 0.62]];
@@ -347,13 +369,14 @@ function buildTrain(scene) {
       k.add(inner, linerGeo, x > 0 ? out - T - 0.03 : out + T + 0.01);
       k.box(body, 0.03, 0.17, CAR - 0.04, out, 2.42, 0, 0.01);           // 幕板の帯
       k.box(satin, 0.05, 0.05, CAR, out, TOP + 0.02, 0, 0.01);           // 雨どい
-      k.box(satin, 0.03, 0.05, CAR - 0.04, out, 0.05, 0, 0.01);          // 裾
+      k.box(body, 0.03, 0.08, CAR - 0.04, out, 0.05, 0, 0.01);           // 裾の光
       for (const [z, w] of WINDOWS) {
         k.add(rubber, ring(w, 0.98, 0.12, 0.045, 0.03), x > 0 ? out - 0.005 : out - 0.025, 1.66, z);
         k.add(glass, new THREE.PlaneGeometry(w, 0.98), out - x * 0.03, 1.66, z, 0, x * Math.PI / 2);
         if (w > 1) {
           k.box(rubber, 0.03, 0.98, 0.04, out - x * 0.03, 1.66, z);
           k.box(satin, 0.025, 0.03, w, out - x * 0.05, 1.98, z);
+          for (const e of [-1, 1]) for (let q = 0; q < 3; q++) k.add(drape, new THREE.CylinderGeometry(0.035, 0.055, 0.98, 8), out - x * 0.13, 1.66, z + e * (w / 2 - 0.05 - q * 0.085)); // カーテン
           // 座席、網棚、吊り革
           k.box(seat, 0.5, 0.16, 2.3, x * 1.1, 0.52, z, 0.06); k.box(seat, 0.14, 0.62, 2.3, x * 1.32, 0.86, z, 0.05);
           k.box(satin, 0.34, 0.03, 2.3, x * 1.18, 2.12, z);
@@ -413,19 +436,8 @@ function buildTrain(scene) {
     k.add(steel, extrude(nose, 0.3, 0.12), 0, 0, Z - 0.34);
     k.add(gloss, extrude(roundRect(new THREE.Shape(), 2.42, 1.86, 0.24), 0.05, 0.05), 0, 1.98, Z - 0.55);
     const F = Z - 0.612;
-    // 運転台: ガラス越しにうっすら見える
-    const cab = new THREE.MeshBasicMaterial({ map: paint(512, 256, (g, w, h) => {
-      const l = g.createLinearGradient(0, 0, 0, h); l.addColorStop(0, '#16203a'); l.addColorStop(0.7, '#2b3350'); l.addColorStop(1, '#0b0e18');
-      g.fillStyle = l; g.fillRect(0, 0, w, h);
-      g.fillStyle = '#d9b27a55'; g.fillRect(196, 26, 120, 170); g.fillStyle = '#0b0e18'; g.fillRect(250, 26, 10, 170); // 客室の灯り
-      g.fillStyle = '#0a0d16'; g.fillRect(0, 196, w, 60);
-      g.fillStyle = '#7fe0ff'; g.fillRect(84, 206, 52, 22); g.fillStyle = '#9bf08a'; g.fillRect(150, 206, 34, 22); g.fillStyle = '#ffcf7a'; g.fillRect(330, 208, 60, 18);
-      g.fillStyle = '#ffffff14'; g.beginPath(); g.moveTo(40, 0); g.lineTo(150, 0); g.lineTo(60, h); g.lineTo(-50, h); g.fill(); // 映り込み
-    }) });
-    k.add(cab, new THREE.PlaneGeometry(2.24, 0.98), 0, 1.74, F, 0, Math.PI);
-    k.box(gloss, 0.07, 0.98, 0.03, 0, 1.74, F - 0.01);
-    k.add(ledMat, new THREE.PlaneGeometry(2.1, 0.44), 0, 2.54, F, 0, Math.PI);
-    for (const x of [-0.95, 0.15]) { k.box(rubber, 0.03, 0.78, 0.03, x + 0.3, 1.58, F - 0.03, 0.01, 0, 0, -0.75); k.box(satin, 0.07, 0.07, 0.05, x + 0.04, 1.3, F - 0.02); }
+    k.add(lookMat, new THREE.PlaneGeometry(2.3, 1.03), 0, 1.74, F, 0, Math.PI);
+    k.add(ledMat, new THREE.PlaneGeometry(2.34, 0.573), 0, 2.56, F, 0, Math.PI);
     // 前面の色帯と粒
     k.box(body, 2.62, 0.2, 0.06, 0, 0.42, Z - 0.46, 0.03);
     k.add(dots, new THREE.PlaneGeometry(2.5, 0.42), 0, 0.76, Z - 0.468, 0, Math.PI);
@@ -485,10 +497,10 @@ function buildTrain(scene) {
   let key = '';
   return {
     cars, wheels, body, dots,
-    label(s, color) {
-      if (key === s + color) return;
-      key = s + color;
-      led.redraw((g, w, h) => { g.fillStyle = '#05060d'; g.fillRect(0, 0, w, h); neon(g, s, w / 2, h / 2 + 4, w - 40, 112, color); });
+    face(mood) {
+      if (key === mood) return;
+      key = mood;
+      look.redraw((g, w, h) => drawFace(g, w, h, mood));
     },
   };
 }
@@ -504,50 +516,174 @@ function buildLoop(environment, { wall, tower, TINT }, body) {
   const scene = new THREE.Scene();
   scene.environment = environment;
   scene.environmentIntensity = 0.7;
-  scene.background = new THREE.Color('#2b2f58');
-  scene.fog = new THREE.Fog('#2b2f58', 900, 2100);
+  scene.background = new THREE.Color('#3a2456');
+  scene.fog = new THREE.Fog('#3a2456', 900, 2100);
   const key = new THREE.DirectionalLight('#c9d0ff', 1.8);
   key.position.set(-300, 600, 250);
-  scene.add(new THREE.HemisphereLight('#8f9cf0', '#7a5a5a', 1.4), key);
+  scene.add(new THREE.HemisphereLight('#a08cf0', '#8a4a66', 1.4), key);
 
+  // 1区画110m。区画の境が大通り、中は路地
+  const BLOCK = 110, SPAN = BLOCK * 70;
   const streets = paint(512, 512, (g, w, h) => {
-    g.fillStyle = '#3a4066'; g.fillRect(0, 0, w, h);
-    g.strokeStyle = '#e0a765'; g.lineWidth = 3; g.globalAlpha = 0.55; g.strokeRect(0, 0, w, h);
-    g.lineWidth = 1.5; g.globalAlpha = 0.3; g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
+    g.fillStyle = '#2b2348'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#3a2c58'; g.fillRect(34, 34, w - 68, h - 68);
+    g.strokeStyle = '#1f1a38'; g.lineWidth = 12; g.beginPath();
+    for (const k of [w * 0.36, w * 0.64]) { g.moveTo(k, 34); g.lineTo(k, h - 34); g.moveTo(34, k); g.lineTo(w - 34, k); }
+    g.stroke();
+    g.fillStyle = '#ffb56b';
+    for (let k = 20; k < w; k += 40) for (const [x, y] of [[k, 14], [k, h - 14], [14, k], [w - 14, k]]) { g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); }
   });
   streets.wrapS = streets.wrapT = THREE.RepeatWrapping;
-  streets.repeat.set(80, 80);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(4400, 4400).rotateX(-Math.PI / 2), shiny('#fff', { map: streets, emissive: '#fff', emissiveMap: streets, emissiveIntensity: 0.35, roughness: 0.9 }));
-  scene.add(ground);
-  const river = new THREE.CatmullRomCurve3([[420, -900], [350, -420], [400, -100], [330, 180], [420, 420], [380, 1000]].map(([x, z]) => V(x, 0, z)));
-  const water = new THREE.Mesh(new THREE.TubeGeometry(river, 80, 26, 8), shiny('#2c4f8c', { roughness: 0.2, metalness: 0.3 }));
-  water.scale.y = 0.04;
-  scene.add(water);
-  const park = new THREE.Mesh(new THREE.CylinderGeometry(62, 62, 2, 40), shiny('#2c5a4a', { roughness: 0.9 })); // 真ん中の緑
-  park.position.set(70, 1, 10);
-  scene.add(park);
-  scene.add(instances(new THREE.IcosahedronGeometry(6, 1), shiny('#3f7f68', { flatShading: true, roughness: 0.9 }), 70, (o) => {
-    const a = rand(0, 7), q = Math.sqrt(Math.random()) * 56;
-    o.position.set(70 + Math.cos(a) * q, 5, 10 + Math.sin(a) * q); o.scale.setScalar(rand(0.6, 1.2));
+  streets.repeat.set(70, 70);
+  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(SPAN, SPAN).rotateX(-Math.PI / 2), shiny('#fff', { map: streets, emissive: '#fff', emissiveMap: streets, emissiveIntensity: 0.45, roughness: 0.9 })));
+
+  // 川と湾。水面には街の灯りが揺れる
+  const ripple = paint(512, 512, (g, w, h) => {
+    g.fillStyle = '#141a44'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 260; i++) { g.globalAlpha = rand(0.15, 0.6); g.fillStyle = pick([PINK, VIOLET, '#ff9cc0', WARM, '#5a78ff']); g.fillRect(rand(0, w), rand(0, h), rand(10, 60), rand(1, 3)); }
+  });
+  ripple.wrapS = ripple.wrapT = THREE.RepeatWrapping;
+  const sea = shiny('#fff', { map: ripple, emissive: '#fff', emissiveMap: ripple, emissiveIntensity: 0.55, roughness: 0.15, metalness: 0.3 });
+  const curveOf = list => new THREE.CatmullRomCurve3(list.map(([x, z]) => V(x, 0, z)));
+  const ribbon = (curve, half, y, material, n = 120, uv = 1) => { // 平らな帯
+    const g = new THREE.PlaneGeometry(1, 1, n, 1), p = g.attributes.position;
+    for (let i = 0; i <= n; i++) {
+      const c = curve.getPointAt(i / n), t = curve.getTangentAt(i / n);
+      for (const row of [0, 1]) { const k = row ? half : -half; p.setXYZ(row * (n + 1) + i, c.x - t.z * k, y, c.z + t.x * k); g.attributes.uv.setXY(row * (n + 1) + i, i / n * uv, row * 0.25); }
+    }
+    g.computeVertexNormals();
+    material.side = THREE.DoubleSide;
+    const m = new THREE.Mesh(g, material);
+    scene.add(m);
+    return m;
+  };
+  const river = curveOf([[560, -2700], [470, -1500], [420, -900], [350, -420], [400, -100], [350, 180], [430, 460]]);
+  ribbon(river, 27, 1, sea, 160, 8);
+  const COAST = [[330, 411], [700, 245], [1300, 40], [2100, -160], [3850, -420]];
+  const shape = new THREE.Shape([...COAST, [3850, 3850], [-530, 3850]].map(([x, z]) => new THREE.Vector2(x, -z)));
+  const bayGeo = new THREE.ShapeGeometry(shape).rotateX(-Math.PI / 2), uv = bayGeo.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 320, uv.getY(i) / 320);
+  const bay = new THREE.Mesh(bayGeo, sea);
+  bay.position.y = 1.2;
+  scene.add(bay);
+  const inBay = (x, z) => { // 海岸線より沖か
+    if (z > 411 && x > 330 - (z - 411) * 0.25 - 16) return true;
+    for (let i = 1; i < COAST.length; i++) {
+      const [a, b] = COAST[i - 1], [c, d] = COAST[i];
+      if (x >= a && x <= c) return z > b + (d - b) * (x - a) / (c - a) - 18;
+    }
+    return false;
+  };
+  const isle = (x, z, m = 0) => Math.hypot((x - 700) / (170 - m), (z - 540) / (95 - m)) < 1; // 埋立地
+  const land = mesh(new THREE.CylinderGeometry(1, 1, 4, 48), shiny('#3a2c58', { roughness: 0.9 }), 700, 2, 540);
+  land.scale.set(170, 1, 95);
+  scene.add(land);
+
+  // 幹線道路。環状に2本、副都心から外へ放射状に伸びる
+  const HUBS = [14, 11, 18, 0, 6, 28].map(i => loopCurve.getPointAt(stopAt(i))); // 新宿、渋谷、池袋、東京、品川、秋葉原
+  const ringRoad = (k, dz) => new THREE.CatmullRomCurve3(loopCurve.points.map(p => V(p.x * k, 0, p.z * k + dz)), true);
+  const roads = [ringRoad(0.62, 0), ringRoad(1.75, -60),
+    curveOf([[-120, -60], [-420, -110], [-1100, -60], [-3300, -260]]), curveOf([[-150, 90], [-430, 200], [-1100, 520], [-3300, 1500]]),
+    curveOf([[-90, -190], [-300, -480], [-800, -1200], [-1700, -3300]]), curveOf([[60, -200], [90, -560], [40, -1300], [200, -3300]]),
+    curveOf([[160, -60], [360, -190], [900, -420], [3300, -1300]]), curveOf([[-40, 210], [-120, 520], [-420, 1100], [-1200, 3300]])];
+  const asphalt = shiny('#5a3a5e', { emissive: '#ff9a5c', emissiveIntensity: 0.42, roughness: 0.8 });
+  const paths = roads.map(c => { ribbon(c, 6.5, 2, asphalt, 160); return c.getSpacedPoints(160); });
+  // 行きは白、帰りは赤の車列
+  const CARS_ON_ROAD = 360, traffic = [1, -1].map(k => instances(new THREE.BoxGeometry(2.6, 2.2, 8), glow(k > 0 ? '#fff0d0' : '#ff3355', 1.5), CARS_ON_ROAD, () => {}));
+  traffic.forEach(m => { m.frustumCulled = false; scene.add(m); });
+  const spin = new THREE.Object3D();
+  const drive = now => traffic.forEach((m, side) => {
+    for (let i = 0; i < CARS_ON_ROAD; i++) {
+      const path = paths[i % paths.length], n = path.length - 1, q = mod(i * 0.618 + (side ? -1 : 1) * now * 0.012, 1) * n;
+      const a = path[Math.floor(q)], b = path[Math.min(n, Math.floor(q) + 1)], dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1, f = q % 1, o = side ? -3 : 3;
+      spin.position.set(a.x + dx * f - dz / l * o, 4, a.z + dz * f + dx / l * o);
+      spin.rotation.y = Math.atan2(dx, dz);
+      spin.updateMatrix();
+      m.setMatrixAt(i, spin.matrix);
+    }
+    m.instanceMatrix.needsUpdate = true;
+  });
+
+  drive(0);
+
+  // 公園と、線路ぎわの並木
+  const PARKS = [[70, 10, 62], [-345, 55, 44], [-140, 20, 32], [150, -215, 26], [-560, -420, 60], [620, -620, 55], [-700, 420, 70], [230, -900, 60]];
+  const lawn = shiny('#28503f', { roughness: 0.95 });
+  const greens = [], leaves = ['#3f7f68', '#2f6a58', '#c97a9e'].map(c => new THREE.Color(c));
+  for (const [x, z, q] of PARKS) {
+    scene.add(mesh(new THREE.CylinderGeometry(q, q, 3, 40), lawn, x, 1.5, z));
+    for (let i = 0; i < q * 1.1; i++) { const a = rand(0, 7), d = Math.sqrt(Math.random()) * (q - 6); greens.push([x + Math.cos(a) * d, z + Math.sin(a) * d, rand(0.6, 1.2)]); }
+  }
+  const pond = mesh(new THREE.TorusGeometry(48, 5, 8, 48).rotateX(Math.PI / 2), sea, 70, 1, 10); // お堀
+  pond.scale.y = 0.6;
+  scene.add(pond);
+  for (let i = 0; i < 210; i++) for (const k of [-1, 1]) {
+    const p = loopCurve.getPointAt(i / 210), t = loopCurve.getTangentAt(i / 210);
+    greens.push([p.x - t.z * 17 * k, p.z + t.x * 17 * k, rand(0.45, 0.8), Math.floor(i / 21) % 2 ? 2 : i % 2]);
+  }
+  scene.add(instances(new THREE.IcosahedronGeometry(7, 1), shiny('#fff', { flatShading: true, roughness: 0.9 }), greens.length, (o, i, m) => {
+    const [x, z, k, c = i % 2] = greens[i];
+    o.position.set(x, 4 + k * 4, z); o.scale.setScalar(k);
+    m.setColorAt(i, leaves[c]);
   }));
 
-  const rail = loopCurve.getSpacedPoints(240), wet = river.getSpacedPoints(80);
-  const far = (list, x, z) => Math.min(...list.map(q => Math.hypot(q.x - x, q.z - z)));
-  const groups = [[], [], [], []];
-  for (let gx = -40; gx <= 40; gx++) for (let gz = -30; gz <= 22; gz++) {
-    const x = gx * 27.5 + rand(-2, 2), z = gz * 27.5 + rand(-2, 2);
-    if (Math.random() < 0.1) continue;
-    if (far(rail, x, z) < 36 || far(wet, x, z) < 42 || Math.hypot(x - 70, z - 10) < 78 || Math.hypot(x - 40, z - 180) < 26) continue;
-    groups[Math.floor(Math.random() ** 1.8 * 4)].push([x, z]);
+  // 建物は霧に溶ける先まで敷き詰める。副都心ほど高い
+  const near = (list, x, z) => { let d = Infinity; for (const q of list) d = Math.min(d, (q.x - x) ** 2 + (q.z - z) ** 2); return Math.sqrt(d); };
+  const rail = loopCurve.getSpacedPoints(240), wet = river.getSpacedPoints(160), groups = [[], [], [], [], []];
+  for (let bx = -26; bx < 26; bx++) for (let bz = -30; bz < 16; bz++) for (let k = 0; k < 9; k++) {
+    if (Math.random() < 0.05) continue;
+    const x = (bx + 0.5) * BLOCK + (k % 3 - 1) * 30 + rand(-1.5, 1.5), z = (bz + 0.5) * BLOCK + (Math.floor(k / 3) - 1) * 30 + rand(-1.5, 1.5);
+    if (Math.hypot(x, z) > 2350 || (inBay(x, z) && !isle(x, z, 22))) continue; // 霧の先は省く
+    if (Math.abs(x) < 460 && Math.abs(z) < 420 && near(rail, x, z) < 33) continue;
+    if (near(wet, x, z) < 44 || paths.some(p => near(p, x, z) < 22) || PARKS.some(([px, pz, q]) => Math.hypot(x - px, z - pz) < q + 14) || Math.hypot(x - 40, z - 180) < 28) continue;
+    const hub = Math.exp(-((near(HUBS, x, z) / 95) ** 2)), sub = Math.hypot(x, z) > 700 && Math.sin(bx * 1.7) * Math.cos(bz * 2.3) > 0.82 ? 1.6 : 0;
+    groups[clamp(Math.floor(Math.random() ** 2 * 2.4 + hub * 2.7 + sub), 0, 4)].push([x, z]);
   }
-  const quiet = wall.clone(); // 札と路線が主役なので、街は沈ませる
-  quiet.emissiveIntensity = 0.4;
-  const night = new THREE.Color('#2a3054');
-  [12, 20, 32, 50].forEach((h, k) => scene.add(instances(tower(22, h, 22, Math.round(h / 8)), quiet, groups[k].length, (o, i, m) => {
-    o.position.set(groups[k][i][0], 0, groups[k][i][1]);
-    o.scale.set(rand(0.7, 1), rand(0.8, 1.2), rand(0.7, 1));
-    m.setColorAt(i, pick(TINT).clone().lerp(night, 0.6));
+  const quiet = wall.clone(); // 札と路線が主役なので、街は少し沈ませる
+  quiet.emissiveIntensity = 0.6;
+  const night = new THREE.Color('#23285a'), tops = [];
+  [11, 19, 32, 52, 78].forEach((h, k) => scene.add(instances(tower(23, h, 23, Math.round(h / 7)), quiet, groups[k].length, (o, i, m) => {
+    const [x, z] = groups[k][i], y = rand(0.8, 1.2), w = rand(0.75, 1);
+    o.position.set(x, 0, z);
+    o.scale.set(w, y, rand(0.75, 1));
+    m.setColorAt(i, pick(TINT).clone().lerp(night, 0.5));
+    if (k > 1) tops.push([x, h * y, z, k, w]);
   })));
+  // 高い建物の屋上: 段になった塔屋、赤い灯、色のついた縁取り
+  scene.add(instances(new THREE.BoxGeometry(12, 7, 12), shiny('#4a3a66'), tops.length, (o, i) => o.position.set(tops[i][0], tops[i][1] + 3.5, tops[i][2])));
+  const spires = tops.filter(t => t[3] > 2), beacon = glow('#ff2a4c', 1.6);
+  scene.add(instances(new THREE.SphereGeometry(1.8, 8, 6), beacon, spires.length, (o, i) => o.position.set(spires[i][0], spires[i][1] + 9, spires[i][2])));
+  [PINK, VIOLET, '#ff8a5c'].forEach((c, k) => {
+    const list = tops.filter((_, i) => i % 9 === k);
+    scene.add(instances(new THREE.BoxGeometry(24, 1.4, 24), glow(c, 1.1), list.length, (o, i) => { o.position.set(list[i][0], list[i][1] - 3, list[i][2]); o.scale.set(list[i][4] * 1.02, 1, 1.02); }));
+  });
+  // 繁華街から立ちのぼる灯り
+  const haze = paint(128, 128, g => { const k = g.createRadialGradient(64, 64, 0, 64, 64, 64); k.addColorStop(0, '#ffffffa0'); k.addColorStop(0.5, '#ffffff30'); k.addColorStop(1, '#fff0'); g.fillStyle = k; g.fillRect(0, 0, 128, 128); });
+  const mists = HUBS.map((p, i) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(330, 330).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: haze, color: [PINK, '#ff5a7a', VIOLET, '#ff9a5c', PINK, VIOLET][i], transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.4 }));
+    m.position.set(p.x, 22, p.z);
+    scene.add(m);
+    return m;
+  });
+
+  // 湾をまたぐ吊り橋と、埋立地の観覧車
+  const from = V(318, 14, 452), to = V(560, 14, 520), span = from.distanceTo(to), bridge = new THREE.Group(), cable = glow('#ffd0e0', 1.2);
+  bridge.position.copy(from).lerp(to, 0.5);
+  bridge.rotation.y = -Math.atan2(to.z - from.z, to.x - from.x);
+  bridge.add(block(span, 2, 11, 0.5, shiny('#d9cfe6'), 0, 0, 0));
+  for (const e of [-1, 1]) for (const z of [-5, 5]) bridge.add(block(3, 62, 2.4, 0.5, shiny('#efe6f5', { emissive: '#ff9cc0', emissiveIntensity: 0.35 }), e * span * 0.27, 17, z));
+  bridge.add(instances(new THREE.SphereGeometry(0.9, 6, 5), cable, 122, (o, i) => {
+    const u = (i >> 1) / 60 * 2 - 1, q = Math.abs(u) / 0.54; // 塔の間は垂れ、外側は橋桁へ下りる
+    o.position.set(u * span / 2, q < 1 ? 8 + 38 * q * q : 46 - 42 * (q - 1) / (1 / 0.54 - 1), i % 2 ? 5 : -5);
+  }));
+  scene.add(bridge);
+  const wheel = new THREE.Group();
+  wheel.add(new THREE.Mesh(new THREE.TorusGeometry(34, 1.1, 8, 60), glow(PINK, 1.4)), new THREE.Mesh(new THREE.TorusGeometry(22, 0.6, 8, 48), glow(VIOLET, 1.4)));
+  for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(68, 0.6, 0.6), glow('#ffb0cc', 0.9)); m.rotation.z = i * Math.PI / 8; wheel.add(m); }
+  wheel.position.set(610, 46, 575);
+  wheel.rotation.x = -0.8;
+  scene.add(wheel);
+
   // 目印の塔
   const red = glow('#ff6a3c', 1.1); red.wireframe = true;
   [[18, 9, 45], [9, 4, 45], [4, 0.6, 50]].reduce((y, [a, b, h]) => {
@@ -558,6 +694,7 @@ function buildLoop(environment, { wall, tower, TINT }, body) {
   }, 0);
 
   scene.add(new THREE.Mesh(new THREE.TubeGeometry(loopCurve, 400, 6.5, 8, true), glow(LIME, 0.95)));
+  ribbon(loopCurve, 10, 22, shiny('#d9d2e6', { roughness: 0.7 }), 300); // 高架の床
   const blank = new THREE.Color('#f4f6ee');
   const stops = instances(new THREE.CylinderGeometry(8.5, 8.5, 5, 28), new THREE.MeshBasicMaterial(), STOPS, (o, i, m) => { o.position.copy(loopCurve.getPointAt(stopAt(i))).setY(31); m.setColorAt(i, blank); });
   scene.add(stops);
@@ -565,7 +702,7 @@ function buildLoop(environment, { wall, tower, TINT }, body) {
   const white = shiny('#eef1f6', { metalness: 0.3 });
   const cars = Array.from({ length: CARS }, (_, i) => {
     const g = new THREE.Group();
-    g.add(block(9, 9, 25, 2, white, 0, 0, 0), block(9.3, 3, 25.3, 1, body, 0, -1, 0));
+    g.add(block(9, 9, 25, 2, white, 0, 0, 0), block(9.3, 2, 25.2, 0.6, body, 0, -2, 0), block(9.25, 2.6, 22, 0.4, glow('#ffd9b0', 1), 0, 1.2, 0));
     if (!i) g.add(block(7, 3, 1, 0.5, glow('#fff1cf', 2.4), 0, 0, 12.8));
     scene.add(g);
     return g;
@@ -599,7 +736,11 @@ function buildLoop(environment, { wall, tower, TINT }, body) {
     },
     // uは俯瞰に入ってからの秒数。列車のそばから一気に上空へ抜ける
     view(camera, u, dist, now, room) {
-      const f = dist / 1680;
+      const beat = still.matches ? 0.5 : 0.5 + 0.5 * Math.cos(dist / D * Math.PI * 2);
+      if (!still.matches) { drive(now); ripple.offset.set(now * 0.012, now * 0.006); wheel.rotation.z = now * 0.2; }
+      mists.forEach((m, i) => { m.material.opacity = 0.3 + 0.2 * (i % 2 ? beat : 1 - beat); });
+      beacon.color.set('#ff2a4c').multiplyScalar(0.6 + 1.6 * beat);
+      const f = dist / 1680; // 一周の長さに合わせた目安
       cars.forEach((g, i) => { const q = mod(f - i * 0.0137, 1); g.position.copy(loopCurve.getPointAt(q)).setY(36); g.lookAt(g.position.clone().add(loopCurve.getTangentAt(q))); });
       const e = still.matches ? 1 : 1 - (1 - clamp(u / 1.1)) ** 4, half = Math.tan(24 * Math.PI / 180), tall = camera.aspect < 1;
       const d = Math.max(410 / half, 345 / (half * camera.aspect)) * room, a = Math.sin(now * 0.25) * 0.12;
@@ -687,21 +828,21 @@ export function createScene(canvas, clock) {
   scene.environment = studio(renderer);
   scene.environmentIntensity = 0.85;
   const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 4000);
-  const HAZE = new THREE.Color('#3b3760'), ALARM = new THREE.Color('#c0102e');
+  const HAZE = new THREE.Color('#4a2a62'), ALARM = new THREE.Color('#c0102e');
   scene.fog = new THREE.Fog(HAZE.clone(), 130, 600);
 
   const sky = new THREE.Mesh(new THREE.SphereGeometry(2500, 32, 24), new THREE.MeshBasicMaterial({
     side: THREE.BackSide, fog: false, depthWrite: false,
     map: paint(4, 512, (g, w, h) => {
       const k = g.createLinearGradient(0, 0, 0, h);
-      [[0, '#0a0f2c'], [0.25, '#1b2152'], [0.4, '#3f3a72'], [0.48, '#93607f'], [0.51, '#6b4c72'], [0.54, '#3b3760'], [1, '#3b3760']].forEach(s => k.addColorStop(...s));
+      [[0, '#0c0a28'], [0.25, '#221648'], [0.4, '#54296e'], [0.48, '#c04f86'], [0.51, '#86406f'], [0.54, '#4a2a62'], [1, '#4a2a62']].forEach(s => k.addColorStop(...s));
       g.fillStyle = k; g.fillRect(0, 0, w, h);
     }),
   }));
   scene.add(sky);
   const moon = new THREE.Sprite(new THREE.SpriteMaterial({ fog: false, transparent: true, depthWrite: false, map: paint(512, 512, g => {
     const k = g.createRadialGradient(256, 256, 90, 256, 256, 256);
-    k.addColorStop(0, '#ffeed0a0'); k.addColorStop(0.35, '#ffd8a030'); k.addColorStop(1, '#ffd8a000');
+    k.addColorStop(0, '#ffdce6b0'); k.addColorStop(0.35, '#ff9cc040'); k.addColorStop(1, '#ff9cc000');
     g.fillStyle = k; g.fillRect(0, 0, 512, 512);
     g.fillStyle = '#fff0e2'; g.beginPath(); g.arc(256, 256, 96, 0, 7); g.fill();
     g.fillStyle = '#f0c9c480'; for (const [x, y, r] of [[226, 230, 22], [290, 262, 30], [240, 300, 16], [282, 206, 12]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
@@ -711,14 +852,14 @@ export function createScene(canvas, clock) {
     const a = rand(0, 7), e = rand(0.12, 1.4); return [Math.cos(a) * Math.cos(e) * 2000, Math.sin(e) * 2000, Math.sin(a) * Math.cos(e) * 2000];
   }).flat(), 3)), new THREE.PointsMaterial({ color: '#dcd6ff', size: 2.2, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.8 }));
   scene.add(stars, moon);
-  const hemi = new THREE.HemisphereLight('#8f9cf0', '#8a5a58', 1.5);
+  const hemi = new THREE.HemisphereLight('#94a0ff', '#9a4a74', 1.5);
   const sun = new THREE.DirectionalLight('#d3daff', 2.4);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -65, right: 65, top: 55, bottom: -55, near: 1, far: 260 });
   sun.shadow.bias = -0.0005;
   sun.shadow.normalBias = 0.06;
-  const rim = new THREE.DirectionalLight('#ffb27a', 0.9); // 街明かりの照り返し
+  const rim = new THREE.DirectionalLight('#ff6f98', 1.2); // ネオンの照り返し
   rim.position.set(60, 14, 40);
   scene.add(hemi, sun, sun.target, rim, rim.target);
 
@@ -737,7 +878,7 @@ export function createScene(canvas, clock) {
   // ---- 拍のゲート ----
   const word = (s, color, w = 1024) => decal(paint(w, 320, (g, w, h) => neon(g, s, w / 2, h / 2, w - 90, 200, color)));
   const panPaint = [glow('#ffe9d2', 0.85), glow('#ffe9d2', 0.85)];
-  const panLabel = [word('パン', AMBER), word('パン', AMBER)];
+  const panLabel = [word('パン', PINK), word('パン', '#ff7a5c')];
   const arrowShape = new THREE.Shape();
   [[0, 1], [1.5, -0.3], [1.5, -1.1], [0, 0.2], [-1.5, -1.1], [-1.5, -0.3]].forEach(([x, y], i) => i ? arrowShape.lineTo(x, y) : arrowShape.moveTo(x, y));
   const arrowGeo = new THREE.ShapeGeometry(arrowShape).rotateX(-Math.PI / 2);
@@ -869,7 +1010,7 @@ export function createScene(canvas, clock) {
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
   const view = new RenderPass(scene, camera);
   composer.addPass(view);
-  composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.26, 0.5, 1));
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.36, 0.6, 0.98));
   composer.addPass(new OutputPass());
   let ratio = Math.min(devicePixelRatio, 1.5), pace = 1 / 60, tuned = performance.now() / 1000 + 3;
   function resize() {
@@ -888,8 +1029,8 @@ export function createScene(canvas, clock) {
     last = wall;
     const now = wall / 1000;
     pace += (dt - pace) * 0.03;
-    if (pace > 0.025 && ratio > 0.6 && now - tuned > 2) { // 遅いPCでは画質を下げて動きを優先
-      ratio *= 0.8; tuned = now; pace = 1 / 60;
+    if (pace > 0.025 && ratio > 0.8 && now - tuned > 2) { // 遅いPCでは画質を下げて動きを優先
+      ratio = Math.max(0.8, ratio * 0.8); tuned = now; pace = 1 / 60;
       resize();
     }
     let b = null;
@@ -941,7 +1082,7 @@ export function createScene(canvas, clock) {
     if (turnKey !== paintColor) { turnKey = paintColor; turnAt = now; }
     train.body.color.lerp(tint.set(paintColor), 1 - Math.exp(-dt * 9));
     for (const c of [train.body.emissive, train.dots.color]) c.copy(train.body.color);
-    train.label(mode === 'idle' ? '夜の山手線' : out && since > 0.9 ? 'アウト' : team.name, mode === 'idle' ? '#ff9a2f' : out ? '#ff2038' : team.color);
+    train.face(mode === 'verdict' ? (out ? 'out' : 'doubt') : joy < 1.2 ? 'happy' : mode === 'idle' ? 'smile' : voice > 0.15 ? 'sing' : mod(now, 3.4) < 0.14 ? 'smile' : 'open');
 
     train.cars.forEach((car, i) => {
       car.position.copy(at(dist - CAR / 2 - i * PITCH));
@@ -1010,6 +1151,8 @@ export function createScene(canvas, clock) {
       from = { t: clock(), d: dist, v: speed };
       t0 = start; beat = startBeat; first = firstPlayer; lost = null; out = false; lastBeat = null;
       S0 = Math.ceil((dist + 3 * D) / TURN) * TURN;
+      const lead = (start - from.t) / startBeat;
+      if (lead < 2) Object.assign(from, { d: S0 - lead * D, v: D / startBeat }); // すぐ再開するときは、場面の切り替わりで手前まで進める
       gates.forEach(g => { g.k = null; });
       mode = 'run';
     },
@@ -1037,7 +1180,7 @@ export function createScene(canvas, clock) {
       signs.set(slot, { group, board, s, t: now });
       combo++;
       const total = combo;
-      tallyMap.redraw((g, w, h) => neon(g, `${total}駅目`, w / 2, h / 2, w - 60, 140, CYAN));
+      tallyMap.redraw((g, w, h) => neon(g, `${total}駅目`, w / 2, h / 2, w - 60, 140, VIOLET));
       happyAt = now;
       bits.burst(at(dist - 3, 0, 6), [color, AMBER, LIME, '#ffffff'], 50 + Math.min(50, combo * 5), { speed: 12, push: V(0, 3, -speed) });
     },

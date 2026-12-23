@@ -149,14 +149,15 @@ async function start(e) {
   depart(0);
 }
 
-function depart(index) {
+// leadは走り出すまでの拍数。4なら「3、2、1、出発」と数え、短ければ数えずに手拍子から入る
+function depart(index, lead = 4) {
   first = index;
   beat = 60 / $('bpm').value;
-  t0 = ctx.currentTime + 0.2 + beat * 4;
+  t0 = ctx.currentTime + 0.2 + beat * lead;
   nextCycle = 0;
   loud = 0;
-  counted = null;
-  for (let i = 0; i < 4; i++) tone(t0 - beat * (4 - i), i === 3 ? 1320 : 880);
+  counted = lead < 1 ? 1 : null;
+  for (let i = 0; i < Math.floor(lead); i++) tone(t0 - beat * (4 - i), i === 3 ? 1320 : 880);
   $('verdict').hidden = true;
   $('quit').hidden = false;
   $('object').hidden = !!theme.dict;
@@ -306,7 +307,7 @@ $('safe').onclick = () => {
     round.accept(turn);
     cheer(turn);
   }
-  depart((turn.player + 1) % players.length);
+  depart((turn.player + 1) % players.length, 0.5);
 };
 // 自由なお題では、直近の答えを人が審議にかけられる
 $('object').onclick = () => {
