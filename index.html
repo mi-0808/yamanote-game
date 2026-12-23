@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>山手線ゲーム</title>
+<link rel="icon" href="data:,">
+<script type="importmap">{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
+<style>
+  :root { --line: #9bd32a; --ink: #16211c; --paper: #fbfcf8; --who: var(--line); }
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #3f3a7d; color: #fff;
+    font: 16px/1.6 "Hiragino Sans", "Yu Gothic", sans-serif; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .hud { position: fixed; left: 16px; right: 16px; margin: auto; }
+  .sign { top: max(14px, env(safe-area-inset-top)); width: min(440px, calc(100% - 32px)); background: var(--paper); color: var(--ink);
+    text-align: center; border-radius: 4px; overflow: hidden; box-shadow: 0 6px 24px #1d215466; }
+  .sign small { display: block; padding-top: 6px; font-size: 12px; font-weight: 600; }
+  .sign h1 { margin: 0 12px 6px; font-size: clamp(26px, 6vw, 42px); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .band { position: relative; height: 22px; background: var(--line); font-size: 12px; line-height: 22px; font-weight: 800; }
+  .band span { position: absolute; }
+  #mark { position: absolute; top: 0; left: 0; width: 22px; height: 22px; background: var(--who); border: 3px solid var(--paper); }
+  .ends { display: flex; justify-content: space-between; gap: 12px; padding: 3px 12px 5px; font-size: 13px; font-weight: 600; }
+  .ends:has(:empty + :empty) { display: none; }
+  #heard { bottom: 84px; text-align: center; font-size: clamp(30px, 8vw, 72px); font-weight: 800; line-height: 1.2; margin: 0;
+    text-shadow: 0 3px 0 #1d2154, 0 0 22px #1d2154; overflow-wrap: anywhere; pointer-events: none; }
+  #setup { bottom: max(18px, env(safe-area-inset-bottom)); width: min(620px, calc(100% - 32px)); background: #1d2154e6; padding: 16px; border-radius: 8px; display: grid; gap: 10px; }
+  #setup .line { display: flex; gap: 10px; }
+  label { display: grid; gap: 4px; font-weight: 600; }
+  input:not([type=range]), select { color: var(--ink); background: #fff; font: inherit; font-size: 18px; padding: 10px 12px; min-width: 0; flex: 1; border: 0; border-radius: 4px; }
+  input[type=range] { width: 100%; accent-color: var(--line); }
+  button { font: inherit; font-weight: 800; padding: 10px 20px; border: 0; border-radius: 4px; background: var(--line); color: var(--ink); cursor: pointer; }
+  button.sub { background: #1d2154d9; color: #fff; }
+  :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .note { font-size: 12px; margin: 0; color: #dfe2ff; }
+  .tools { position: fixed; right: 16px; top: max(14px, env(safe-area-inset-top)); display: flex; gap: 8px; }
+  .tools button { padding: 6px 12px; font-size: 13px; }
+  #verdict { bottom: 0; left: 0; right: 0; padding: 16px 16px max(22px, env(safe-area-inset-bottom)); text-align: center; background: #c8221be6; animation: in .45s cubic-bezier(.2, 1.4, .4, 1); }
+  #verdict.neutral { background: #1d2154e6; }
+  #verdict h2 { margin: 0; font-size: clamp(38px, 11vw, 104px); line-height: 1.15; overflow-wrap: anywhere; }
+  #verdict p { margin: 4px 0 14px; }
+  .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  @keyframes in { from { transform: translateY(100%); } }
+  @media (prefers-reduced-motion: reduce) { #verdict { animation: none; } }
+  @media (max-width: 760px) { .tools { top: auto; bottom: 16px; } body.idle .tools { bottom: auto; top: 134px; } }
+  #error { bottom: 330px; background: #ffe1dc; color: #7c1510; padding: 10px 14px; border-radius: 4px; width: min(620px, calc(100% - 32px)); }
+  dialog { border: 0; border-radius: 8px; background: #1d2154; color: #fff; width: min(620px, calc(100% - 32px)); padding: 20px; }
+  dialog::backdrop { background: #0006; }
+  dialog form { display: grid; gap: 16px; }
+  .meter { position: relative; height: 16px; background: #0b0f1c; border-radius: 4px; overflow: hidden; }
+  #level { height: 100%; transform: scaleX(0); transform-origin: left; background: var(--line); }
+  #limit { position: absolute; top: 0; bottom: 0; width: 3px; background: #fff; }
+  .log { max-height: 34vh; overflow: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid #ffffff2e; }
+</style>
+</head>
+<body class="idle">
+<canvas id="view" aria-label="夕暮れの街を走る列車"></canvas>
+
+<section class="hud sign">
+  <small id="sub">山手線ゲーム お題</small>
+  <h1 id="title">山手線の駅名</h1>
+  <div class="band" aria-hidden="true"><span style="left:8%">パン</span><span style="left:33%">パン</span><span style="left:58%">答える</span><div id="mark"></div></div>
+  <div class="ends"><span id="prev"></span><span id="next"></span></div>
+</section>
+
+<div class="tools">
+  <button id="object" type="button" hidden>異議あり(スペース)</button>
+  <button id="quit" class="sub" type="button" hidden>やめる</button>
+  <button id="gear" class="sub" type="button">設定</button>
+</div>
+
+<p id="heard" class="hud"></p>
+<p id="error" class="hud" role="alert" hidden></p>
+
+<form id="setup" class="hud">
+  <label for="theme">お題</label>
+  <div class="line"><select id="theme"></select><input id="custom" maxlength="20" placeholder="例: 丸いもの" aria-label="自由なお題" autocomplete="off" hidden></div>
+  <label for="names">遊ぶ人(答える順に「、」で区切る)</label>
+  <div class="line"><input id="names" value="プレイヤー1、プレイヤー2" required autocomplete="off"><button>出発</button></div>
+  <p class="note">音声は録音・保存しません。文字起こしのため、ブラウザが音声を提供元(Chromeの場合はGoogle)へ送ることがあります。全員の了解を得てから始めてください。</p>
+</form>
+
+<section id="verdict" class="hud" role="alert" hidden>
+  <h2 id="vTitle"></h2><p id="vText"></p>
+  <div class="row">
+    <button id="safe" type="button">今のはセーフ、続ける</button>
+    <button id="out" class="sub" type="button">アウトで確定</button>
+    <button id="again" class="sub" type="button">最初に戻る</button>
+  </div>
+</section>
+
+<dialog id="settings" aria-label="設定">
+  <form method="dialog">
+    <label><span>テンポ <b id="bpmText"></b></span><input id="bpm" type="range" min="60" max="150" value="90"></label>
+    <label><span>声の判定ライン(声で反応しなければ左へ、雑音で反応するなら右へ)</span>
+      <input id="sens" type="range" min="0.3" max="3" step="0.1" value="1"></label>
+    <div class="meter" aria-hidden="true"><div id="level"></div><div id="limit"></div></div>
+    <p class="note" id="stats">回答すると、発声から文字が届くまでの時間がここに出ます。</p>
+    <div class="log"><table><thead><tr><th>名前</th><th>答え</th><th>判定</th><th>発声まで</th><th>文字が届くまで</th></tr></thead><tbody id="log"></tbody></table></div>
+    <button>閉じる</button>
+  </form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
