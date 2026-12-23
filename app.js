@@ -3,7 +3,7 @@ import { THEMES } from './themes.js';
 import { createScene } from './scene.js';
 
 const $ = id => document.getElementById(id);
-const COLORS = ['#e4572e', '#2e86de', '#f2b705', '#9b5de5', '#00a896', '#ff70a6'];
+const COLORS = ['#ff3b4e', '#1f7bff', '#ffb300', '#9a4dff', '#00b884', '#ff5fae'];
 const LABEL = { ok: 'セーフ', late: '時間切れ', dup: '重複', unclear: '審議', objection: '異議あり' };
 
 let ctx, stream, meter, rec, timer;
@@ -11,7 +11,7 @@ let level = 0;
 let recSession = 0;
 let players = [], round, verdict, theme, lastTurn;
 let phase = 'idle'; // idle | starting | playing | verdict
-let first, t0, beat, nextCycle, floor, loud, latencies;
+let counted, first, t0, beat, nextCycle, floor, loud, latencies;
 
 // currentTimeは飛び飛びに進むので、表示用に滑らかにし、音が耳に届く遅れも合わせる
 let drift = 0;
@@ -33,6 +33,24 @@ try {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const player = n => players[(first + n + players.length) % players.length];
 const color = i => COLORS[i % COLORS.length];
+
+// ステッカー文字を弾ませて出す。keepがなければ自分で消える
+function pop(id, text, { tint, keep = false } = {}) {
+  const el = $(id);
+  el.textContent = text;
+  if (tint) el.style.color = tint;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const frames = [
+    { transform: calm ? 'none' : 'scale(.2) rotate(-14deg)', opacity: 0 },
+    { transform: calm ? 'none' : 'scale(1.28) rotate(5deg)', opacity: 1, offset: 0.16 },
+    { transform: calm ? 'none' : 'scale(.92) rotate(-4deg)', opacity: 1, offset: 0.3 },
+    { transform: 'scale(1) rotate(-3deg)', opacity: 1, offset: 0.44 },
+    { transform: 'scale(1) rotate(-3deg)', opacity: 1, offset: 0.8 },
+    { transform: keep || calm ? 'scale(1) rotate(-3deg)' : 'scale(1.5) rotate(-3deg)', opacity: keep ? 1 : 0 },
+  ];
+  el.getAnimations().forEach(a => a.cancel());
+  el.animate(frames, { duration: 900, fill: 'forwards' });
+}
 
 // ---- 音 ----
 function clap(at) {
@@ -81,7 +99,8 @@ function listen() {
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const text = e.results[i][0].transcript;
       const caption = round.hear(`${session}/${i}`, text, ctx.currentTime);
-      if (phase === 'playing') $('heard').textContent = caption.slice(-14);
+      const words = caption.slice(-14);
+      if (phase === 'playing' && words !== $('heard').textContent) pop('heard', words, { keep: true });
     }
   };
   mine.onerror = e => {
@@ -146,6 +165,7 @@ function depart(index) {
   t0 = ctx.currentTime + 0.2 + beat * 4;
   nextCycle = 0;
   loud = 0;
+  counted = null;
   for (let i = 0; i < 4; i++) tone(t0 - beat * (4 - i), i === 3 ? 1320 : 880);
   $('verdict').hidden = true;
   $('quit').hidden = false;
@@ -176,13 +196,19 @@ function tick() {
 
   const n = Math.floor((now - t0) / cycle);
   show(Math.max(0, n), n < 0);
-  $('mark').style.left = `${n < 0 ? 0 : ((now - t0) / cycle % 1) * 95}%`;
+  const count = Math.ceil((t0 - now) / beat);
+  if (count > 0 && count < 5 && count !== counted) {
+    counted = count;
+    pop('call', ['出発！', '1', '2', '3'][count - 1], { tint: ['#ff2f74', '#ff9500', '#00b884', '#1f6bff'][count - 1] });
+  }
+  $('mark').style.left = `${n < 0 ? 0 : ((now - t0) / cycle % 1) * 93}%`;
 
   for (let v; phase === 'playing' && (v = round.judge(now));) {
     record(v);
     if (v.result !== 'ok') halt(v);
     else {
       lastTurn = v.turn;
+      pop('call', 'セーフ！', { tint: players[v.turn.player].color });
       world.ok(v.turn.answer, players[v.turn.player].color, v.turn.n);
       if (round.used.size === round.size) complete();
     }
@@ -240,7 +266,8 @@ function complete() {
 }
 
 function panel(title, text, { neutral = false, safe = false, out = false }) {
-  $('vTitle').textContent = title;
+  pop('vTitle', title, { keep: true });
+  $('call').textContent = '';
   $('vText').textContent = text;
   $('verdict').classList.toggle('neutral', neutral);
   $('safe').hidden = !safe;
