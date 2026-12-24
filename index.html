@@ -29,8 +29,11 @@
   #call { top: 36%; text-align: center; font-size: clamp(48px, 13vw, 128px); color: #fff; text-shadow: 0 3px 0 #2a1040, 0 0 22px #2a1040; pointer-events: none; }
   #heard { bottom: 24px; text-align: center; font-size: clamp(30px, 8vw, 72px); font-weight: 800; line-height: 1.2; margin: 0;
     text-shadow: 0 3px 0 #2a1040, 0 0 22px #2a1040; overflow-wrap: anywhere; pointer-events: none; }
-  #setup { bottom: max(18px, env(safe-area-inset-bottom)); width: min(620px, calc(100% - 32px)); background: #2a1040e0; padding: 16px; border-radius: 8px; box-shadow: 0 0 40px #ff2f8638; display: grid; gap: 10px; }
+  #setup { bottom: max(18px, env(safe-area-inset-bottom)); width: min(620px, calc(100% - 32px)); background: #2a1040e0; padding: 16px; border-radius: 8px; box-shadow: 0 0 40px #ff2f8638; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
   #setup .line { display: flex; gap: 10px; }
+  #members { flex: 1; min-width: 0; overflow-wrap: anywhere; align-self: center; font-weight: 600; }
+  #invite { flex: none; }
+  button:disabled { opacity: .5; }
   label { display: grid; gap: 4px; font-weight: 600; }
   input:not([type=range]), select { color: var(--ink); background: #fff; font: inherit; font-size: 18px; padding: 10px 12px; min-width: 0; flex: 1; border: 0; border-radius: 4px; }
   input[type=range] { width: 100%; accent-color: #ff4f97; }
@@ -50,7 +53,7 @@
   @keyframes in { from { transform: translateY(100%); } }
   @media (prefers-reduced-motion: reduce) { #verdict { animation: none; } button { transition: none; } }
   @media (max-width: 760px) { #heard { bottom: 84px; } .tools { top: auto; bottom: 16px; } body.idle .tools { bottom: auto; top: 134px; } }
-  #error { bottom: 330px; background: #ffe1dc; color: #7c1510; padding: 10px 14px; border-radius: 4px; width: min(620px, calc(100% - 32px)); }
+  #error { margin: 0; background: #ffe1dc; color: #7c1510; padding: 10px 14px; border-radius: 4px; }
   dialog { border: 0; border-radius: 8px; background: #2a1040; color: #fff; width: min(620px, calc(100% - 32px)); padding: 20px; }
   dialog::backdrop { background: #0006; }
   dialog form { display: grid; gap: 16px; }
@@ -80,13 +83,16 @@
 
 <p id="heard" class="hud"></p>
 <p id="call" class="hud" aria-hidden="true"></p>
-<p id="error" class="hud" role="alert" hidden></p>
 
 <form id="setup" class="hud">
-  <label for="theme">お題</label>
-  <div class="line"><select id="theme"></select><input id="custom" maxlength="20" placeholder="例: 丸いもの" aria-label="自由なお題" autocomplete="off" hidden></div>
-  <label for="names">遊ぶ人(答える順に「、」で区切る)</label>
-  <div class="line"><input id="names" value="プレイヤー1、プレイヤー2" required autocomplete="off"><button>出発</button></div>
+  <p id="error" role="alert" hidden></p>
+  <label for="theme" id="themeLabel">お題</label>
+  <div class="line" id="themeRow"><select id="theme"></select><input id="custom" maxlength="20" placeholder="例: 丸いもの" aria-label="自由なお題" autocomplete="off" hidden></div>
+  <label for="names" id="namesLabel">遊ぶ人(答える順に「、」で区切る)</label>
+  <div class="line"><input id="names" value="プレイヤー1、プレイヤー2" required autocomplete="off"><button id="go">出発</button></div>
+  <div class="line" id="room" hidden><span id="members"></span><button id="invite" type="button">招待リンクをコピー</button></div>
+  <button id="online" class="sub" type="button">離れた人と遊ぶ</button>
+  <p class="note" id="earphone" hidden>会話は通話アプリをつないだまま、イヤホンで聞いてください。スピーカーだと、相手の声があなたの答えとして拾われます。</p>
   <p class="note">音声は録音・保存しません。文字起こしのため、ブラウザが音声を提供元(Chromeの場合はGoogle)へ送ることがあります。全員の了解を得てから始めてください。</p>
 </form>
 

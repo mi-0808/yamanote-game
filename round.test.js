@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { Round, makeFinder } from './round.js';
 import { THEMES } from './themes.js';
+import { Offset } from './net.js';
 
 const [{ dict: STATIONS }, { dict: PREFS }] = THEMES;
 
@@ -80,4 +81,7 @@ qf.hear('a', 'りんご', 3.3);                                 // 前の人の�
 assert.deepEqual(qf.turns.map(t => t.answer), ['りんご', null]);
 qf.hear('a', 'りんごいちご', 4.2);
 assert.equal(qf.turns[1].answer, 'いちご');
+const o = new Offset();                                     // 時計の差は、往復が速かった回を採る
+o.add(10, 110.3, 10.4); o.add(20, 120.05, 20.1); o.add(30, 130.9, 31);
+assert.ok(Math.abs(o.value - 100) < 1e-9);
 console.log('ok');
